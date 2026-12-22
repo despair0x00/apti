@@ -1,8 +1,8 @@
 {
-  "xp": 100,
+  "xp": 103,
   "streakDays": 1,
   "lastActiveDate": "2026-12-22",
-  "dailyExercisesDone": 4,
+  "dailyExercisesDone": 5,
   "dailyDate": "2026-12-22",
   "completedLessons": {
     "ns-1": {
@@ -28,7 +28,7 @@
   "axisAttempts": {
     "speed": {
       "correct": 4,
-      "total": 4
+      "total": 5
     },
     "intuition": {
       "correct": 0,
@@ -43,7 +43,14 @@
       "total": 0
     }
   },
-  "missedQueue": [],
+  "missedQueue": [
+    {
+      "exerciseId": "ns-2-e2",
+      "lessonId": "ns-2",
+      "missedAtISO": "2026-12-22T18:13:56.551Z",
+      "attempts": 1
+    }
+  ],
   "darkMode": true,
   "soundEnabled": true
 }
