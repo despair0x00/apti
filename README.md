@@ -2,6 +2,8 @@
 
 Interactive web app for learning math, quantitative intuition, and mental agility from first principles — built with short-form visual lessons, hands-on mini-exercises, and timed cognitive drills.
 
+**Live site (GitHub Pages):** https://despair0x00.github.io/apti/
+
 ## What It Includes
 
 ### Concept Lab (16 Micro-Lessons across 4 Tracks)
