@@ -1,8 +1,8 @@
 {
-  "xp": 0,
-  "streakDays": 0,
-  "lastActiveDate": null,
-  "dailyExercisesDone": 0,
+  "xp": 15,
+  "streakDays": 1,
+  "lastActiveDate": "2026-12-22",
+  "dailyExercisesDone": 1,
   "dailyDate": "2026-12-22",
   "completedLessons": {},
   "gymHistory": [],
@@ -14,15 +14,15 @@
     "percent-snap": 1
   },
   "axisPoints": {
-    "speed": 20,
+    "speed": 23,
     "intuition": 20,
     "patterns": 20,
     "memory": 20
   },
   "axisAttempts": {
     "speed": {
-      "correct": 0,
-      "total": 0
+      "correct": 1,
+      "total": 1
     },
     "intuition": {
       "correct": 0,
