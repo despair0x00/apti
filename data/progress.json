@@ -1,10 +1,16 @@
 {
-  "xp": 30,
+  "xp": 85,
   "streakDays": 1,
   "lastActiveDate": "2026-12-22",
-  "dailyExercisesDone": 2,
+  "dailyExercisesDone": 3,
   "dailyDate": "2026-12-22",
-  "completedLessons": {},
+  "completedLessons": {
+    "ns-1": {
+      "completedAtISO": "2026-12-22T18:11:37.642Z",
+      "bestAccuracy": 100,
+      "attempts": 1
+    }
+  },
   "gymHistory": [],
   "gymLevels": {
     "flash-arithmetic": 1,
@@ -14,15 +20,15 @@
     "percent-snap": 1
   },
   "axisPoints": {
-    "speed": 26,
+    "speed": 29,
     "intuition": 20,
     "patterns": 20,
     "memory": 20
   },
   "axisAttempts": {
     "speed": {
-      "correct": 2,
-      "total": 2
+      "correct": 3,
+      "total": 3
     },
     "intuition": {
       "correct": 0,
