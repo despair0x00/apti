@@ -92,6 +92,67 @@ export function saveProgress(p: UserProgress): void {
   }
 }
 
+export function normalizeProgress(parsed: Partial<UserProgress>): UserProgress {
+  const base = defaultProgress();
+  const merged: UserProgress = {
+    ...base,
+    ...parsed,
+    gymLevels: { ...base.gymLevels, ...(parsed.gymLevels ?? {}) },
+    axisPoints: { ...base.axisPoints, ...(parsed.axisPoints ?? {}) },
+    axisAttempts: {
+      speed: { ...base.axisAttempts.speed, ...(parsed.axisAttempts?.speed ?? {}) },
+      intuition: { ...base.axisAttempts.intuition, ...(parsed.axisAttempts?.intuition ?? {}) },
+      patterns: { ...base.axisAttempts.patterns, ...(parsed.axisAttempts?.patterns ?? {}) },
+      memory: { ...base.axisAttempts.memory, ...(parsed.axisAttempts?.memory ?? {}) },
+    },
+    completedLessons: parsed.completedLessons ?? {},
+    gymHistory: parsed.gymHistory ?? [],
+    missedQueue: parsed.missedQueue ?? [],
+  };
+  if (merged.dailyDate !== todayKey()) {
+    merged.dailyDate = todayKey();
+    merged.dailyExercisesDone = 0;
+  }
+  return merged;
+}
+
+export async function loadProgressFromFile(): Promise<UserProgress | null> {
+  if (!import.meta.env.DEV) return null;
+  try {
+    const res = await fetch('/api/progress');
+    if (!res.ok) return null;
+    const data = (await res.json()) as Partial<UserProgress> | null;
+    if (!data || typeof data !== 'object') return null;
+    return normalizeProgress(data);
+  } catch {
+    return null;
+  }
+}
+
+export async function saveProgressToFile(p: UserProgress): Promise<boolean> {
+  if (!import.meta.env.DEV) return false;
+  try {
+    const res = await fetch('/api/progress', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(p),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export function downloadProgressJson(p: UserProgress): void {
+  const blob = new Blob([JSON.stringify(p, null, 2) + '\n'], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `aptitude-progress-${todayKey()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export function touchStreak(p: UserProgress): UserProgress {
   const today = todayKey();
   if (p.lastActiveDate === today) {

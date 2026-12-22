@@ -1,0 +1,31 @@
+{
+  "xp": 0,
+  "streakDays": 0,
+  "lastActiveDate": null,
+  "dailyExercisesDone": 0,
+  "dailyDate": "2026-12-22",
+  "completedLessons": {},
+  "gymHistory": [],
+  "gymLevels": {
+    "flash-arithmetic": 1,
+    "sequence-iq": 1,
+    "n-back": 1,
+    "compare-fast": 1,
+    "percent-snap": 1
+  },
+  "axisPoints": {
+    "speed": 20,
+    "intuition": 20,
+    "patterns": 20,
+    "memory": 20
+  },
+  "axisAttempts": {
+    "speed": { "correct": 0, "total": 0 },
+    "intuition": { "correct": 0, "total": 0 },
+    "patterns": { "correct": 0, "total": 0 },
+    "memory": { "correct": 0, "total": 0 }
+  },
+  "missedQueue": [],
+  "darkMode": false,
+  "soundEnabled": true
+}

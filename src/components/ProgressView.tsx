@@ -1,14 +1,15 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { SkillAxis, UserProgress } from '../types';
 import { ALL_LESSONS } from '../data/curriculum';
-import { getMentalRank } from '../utils/storage';
+import { downloadProgressJson, getMentalRank } from '../utils/storage';
 import { GYM_MODES } from '../utils/gymGenerator';
-import { Flame, RotateCcw, Award, RefreshCw, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Flame, RotateCcw, Award, RefreshCw, CheckCircle2, ArrowRight, Download, Upload } from 'lucide-react';
 
 interface ProgressViewProps {
   progress: UserProgress;
   onSelectLesson: (lessonId: string) => void;
   onStartReview: () => void;
+  onImportProgress: (data: Partial<UserProgress>) => void;
   onReset: () => void;
 }
 
@@ -23,8 +24,28 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   progress,
   onSelectLesson,
   onStartReview,
+  onImportProgress,
   onReset,
 }) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result)) as Partial<UserProgress>;
+        if (parsed && typeof parsed === 'object') {
+          onImportProgress(parsed);
+        }
+      } catch {
+        window.alert('Could not read that JSON file.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
   const rank = getMentalRank(progress.xp);
   const rankPct = Math.min(100, Math.round(((progress.xp - rank.prevXp) / (rank.nextXp - rank.prevXp)) * 100));
   const completedCount = Object.keys(progress.completedLessons).length;
@@ -256,8 +277,33 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
         </div>
       )}
 
-      {/* Danger / Reset */}
-      <div className="flex justify-end">
+      {/* Export / Import / Reset */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => downloadProgressJson(progress)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold hover:bg-[var(--bg-subtle)] cursor-pointer transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" /> Export JSON
+          </button>
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold hover:bg-[var(--bg-subtle)] cursor-pointer transition-colors"
+          >
+            <Upload className="w-3.5 h-3.5" /> Import JSON
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+          <span className="text-[11px] text-[var(--ink-muted)] hidden sm:inline">
+            Auto-saves to <code>data/progress.json</code> in dev mode
+          </span>
+        </div>
+
         <button
           onClick={() => {
             if (window.confirm('Reset all local XP, streak, and lesson progress?')) {

@@ -1,13 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GymResult, SkillAxis, UserProgress, ViewMode } from './types';
 import { TRACKS, getLesson } from './data/curriculum';
 import {
   completeLessonProgress,
   defaultProgress,
   loadProgress,
+  loadProgressFromFile,
+  normalizeProgress,
   recordExerciseAttempt,
   recordGymResult,
   saveProgress,
+  saveProgressToFile,
 } from './utils/storage';
 import { Navbar } from './components/Navbar';
 import { HomeView } from './components/HomeView';
@@ -21,9 +24,35 @@ export function App() {
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
   const [view, setView] = useState<ViewMode>('home');
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
+  const fileHydratedRef = useRef(false);
+
+  // Hydrate from data/progress.json during local dev
+  useEffect(() => {
+    let active = true;
+    loadProgressFromFile().then((fileData) => {
+      if (!active) return;
+      if (fileData) {
+        setProgress((local) => {
+          // Prefer whichever has more progress (XP / completed lessons / gym history)
+          const fileWeight = fileData.xp + Object.keys(fileData.completedLessons).length * 50 + fileData.gymHistory.length * 10;
+          const localWeight = local.xp + Object.keys(local.completedLessons).length * 50 + local.gymHistory.length * 10;
+          return fileWeight >= localWeight ? fileData : local;
+        });
+      }
+      fileHydratedRef.current = true;
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     saveProgress(progress);
+    if (!fileHydratedRef.current) return;
+    const id = window.setTimeout(() => {
+      saveProgressToFile(progress);
+    }, 350);
+    return () => window.clearTimeout(id);
   }, [progress]);
 
   useEffect(() => {
@@ -63,6 +92,10 @@ export function App() {
     fresh.darkMode = progress.darkMode;
     fresh.soundEnabled = progress.soundEnabled;
     setProgress(fresh);
+  };
+
+  const handleImportProgress = (data: Partial<UserProgress>) => {
+    setProgress(normalizeProgress(data));
   };
 
   const activeLesson = activeLessonId ? getLesson(activeLessonId) : undefined;
@@ -118,6 +151,7 @@ export function App() {
             progress={progress}
             onSelectLesson={openLesson}
             onStartReview={() => navigate('review')}
+            onImportProgress={handleImportProgress}
             onReset={handleReset}
           />
         )}
