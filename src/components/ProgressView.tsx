@@ -1,15 +1,37 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { SkillAxis, UserProgress } from '../types';
 import { ALL_LESSONS } from '../data/curriculum';
 import { downloadProgressJson, getMentalRank } from '../utils/storage';
+import { GitHubSyncConfig } from '../utils/githubSync';
 import { GYM_MODES } from '../utils/gymGenerator';
-import { Flame, RotateCcw, Award, RefreshCw, CheckCircle2, ArrowRight, Download, Upload } from 'lucide-react';
+import {
+  Flame,
+  RotateCcw,
+  Award,
+  RefreshCw,
+  CheckCircle2,
+  ArrowRight,
+  Download,
+  Upload,
+  Cloud,
+  CloudOff,
+  Eye,
+  EyeOff,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+} from 'lucide-react';
 
 interface ProgressViewProps {
   progress: UserProgress;
+  syncConfig: GitHubSyncConfig;
+  syncStatus: { state: 'idle' | 'syncing' | 'ok' | 'error'; message: string };
   onSelectLesson: (lessonId: string) => void;
   onStartReview: () => void;
   onImportProgress: (data: Partial<UserProgress>) => void;
+  onSaveSyncConfig: (cfg: GitHubSyncConfig) => void;
+  onPullNow: () => void;
+  onPushNow: () => void;
+  onDisconnectSync: () => void;
   onReset: () => void;
 }
 
@@ -22,12 +44,22 @@ const AXES: Array<{ key: SkillAxis; label: string; color: string }> = [
 
 export const ProgressView: React.FC<ProgressViewProps> = ({
   progress,
+  syncConfig,
+  syncStatus,
   onSelectLesson,
   onStartReview,
   onImportProgress,
+  onSaveSyncConfig,
+  onPullNow,
+  onPushNow,
+  onDisconnectSync,
   onReset,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [tokenInput, setTokenInput] = useState(syncConfig.token);
+  const [showToken, setShowToken] = useState(false);
+  const [showSyncForm, setShowSyncForm] = useState(!syncConfig.token);
+  const isConnected = Boolean(syncConfig.token.trim());
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -210,6 +242,145 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
             })}
           </div>
         </div>
+      </div>
+
+      {/* Cross-Device GitHub Cloud Sync */}
+      <div className="paper-card rounded-3xl p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span
+              className={`w-10 h-10 rounded-xl border flex items-center justify-center ${
+                isConnected
+                  ? 'bg-[var(--emerald-soft)] border-[var(--emerald-border)] text-[var(--emerald)]'
+                  : 'bg-[var(--bg-subtle)] border-[var(--border)] text-[var(--ink-muted)]'
+              }`}
+            >
+              {isConnected ? <Cloud className="w-5 h-5" /> : <CloudOff className="w-5 h-5" />}
+            </span>
+            <div>
+              <h2 className="font-display text-lg font-bold">Cross-Device Cloud Sync</h2>
+              <p className="text-xs text-[var(--ink-secondary)] font-mono-num">
+                {syncConfig.owner}/{syncConfig.repo} · {syncConfig.path}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {isConnected && (
+              <>
+                <button
+                  onClick={onPullNow}
+                  disabled={syncStatus.state === 'syncing'}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold hover:bg-[var(--bg-subtle)] cursor-pointer disabled:opacity-50"
+                >
+                  <ArrowDownToLine className="w-3.5 h-3.5" /> Pull
+                </button>
+                <button
+                  onClick={onPushNow}
+                  disabled={syncStatus.state === 'syncing'}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold hover:bg-[var(--bg-subtle)] cursor-pointer disabled:opacity-50"
+                >
+                  <ArrowUpFromLine className="w-3.5 h-3.5" /> Push
+                </button>
+                <button
+                  onClick={() => {
+                    setTokenInput(syncConfig.token);
+                    setShowSyncForm((v) => !v);
+                  }}
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+                >
+                  {showSyncForm ? 'Hide' : 'Settings'}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Status feedback */}
+        {(syncStatus.message || syncConfig.lastSyncedAt) && (
+          <div
+            className={`text-xs font-semibold px-3 py-2 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${
+              syncStatus.state === 'error'
+                ? 'bg-[var(--coral-soft)] border-[var(--coral-border)] text-[var(--coral)]'
+                : syncStatus.state === 'syncing'
+                ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)]'
+                : 'bg-[var(--emerald-soft)] border-[var(--emerald-border)] text-[var(--emerald)]'
+            }`}
+          >
+            <span>{syncStatus.message || (isConnected ? 'Auto-sync active' : 'Not connected')}</span>
+            {syncConfig.lastSyncedAt && (
+              <span className="font-mono-num opacity-80">
+                Last sync: {new Date(syncConfig.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </span>
+            )}
+          </div>
+        )}
+
+        {(showSyncForm || !isConnected) && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!tokenInput.trim()) return;
+              onSaveSyncConfig({ ...syncConfig, token: tokenInput.trim(), autoSync: true });
+              setShowSyncForm(false);
+            }}
+            className="space-y-3 pt-1"
+          >
+            <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">
+              Paste a{' '}
+              <a
+                href="https://github.com/settings/personal-access-tokens/new"
+                target="_blank"
+                rel="noreferrer"
+                className="text-[var(--accent)] font-semibold underline"
+              >
+                fine-grained GitHub token
+              </a>{' '}
+              scoped <strong>only</strong> to <code>{syncConfig.owner}/{syncConfig.repo}</code> with{' '}
+              <strong>Contents: Read & write</strong>. It stays strictly in this browser’s <code>localStorage</code> and syncs every device to the same <code>data/progress.json</code> file.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <div className="relative flex-1">
+                <input
+                  type={showToken ? 'text' : 'password'}
+                  value={tokenInput}
+                  onChange={(e) => setTokenInput(e.target.value)}
+                  placeholder="github_pat_..."
+                  autoComplete="off"
+                  className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] font-mono-num text-xs outline-none focus:border-[var(--accent)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowToken((s) => !s)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+                  aria-label={showToken ? 'Hide token' : 'Show token'}
+                >
+                  {showToken ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              <button
+                type="submit"
+                disabled={!tokenInput.trim() || syncStatus.state === 'syncing'}
+                className="px-5 py-2.5 rounded-xl bg-[var(--accent)] text-white text-xs font-semibold hover:bg-[var(--accent-hover)] disabled:opacity-40 cursor-pointer transition-colors"
+              >
+                Save & Sync
+              </button>
+              {isConnected && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTokenInput('');
+                    setShowSyncForm(true);
+                    onDisconnectSync();
+                  }}
+                  className="px-4 py-2.5 rounded-xl border border-[var(--coral-border)] text-[var(--coral)] text-xs font-semibold hover:bg-[var(--coral-soft)] cursor-pointer"
+                >
+                  Disconnect
+                </button>
+              )}
+            </div>
+          </form>
+        )}
       </div>
 
       {/* Lesson mastery checklist */}

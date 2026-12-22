@@ -12,6 +12,15 @@ import {
   saveProgress,
   saveProgressToFile,
 } from './utils/storage';
+import {
+  GitHubSyncConfig,
+  clearSyncToken,
+  loadSyncConfig,
+  mergeProgress,
+  pullProgressFromGitHub,
+  pushProgressToGitHub,
+  saveSyncConfig,
+} from './utils/githubSync';
 import { Navbar } from './components/Navbar';
 import { HomeView } from './components/HomeView';
 import { LearnView } from './components/LearnView';
@@ -22,38 +31,91 @@ import { ReviewView } from './components/ReviewView';
 
 export function App() {
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
+  const [syncConfig, setSyncConfig] = useState<GitHubSyncConfig>(() => loadSyncConfig());
+  const [syncStatus, setSyncStatus] = useState<{ state: 'idle' | 'syncing' | 'ok' | 'error'; message: string }>({
+    state: 'idle',
+    message: '',
+  });
   const [view, setView] = useState<ViewMode>('home');
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
   const fileHydratedRef = useRef(false);
+  const remoteShaRef = useRef<string | undefined>(undefined);
+  const skipNextAutoPushRef = useRef(false);
 
-  // Hydrate from data/progress.json during local dev
+  // Hydrate from local dev file OR GitHub Cloud Sync on startup
   useEffect(() => {
     let active = true;
-    loadProgressFromFile().then((fileData) => {
+    const init = async () => {
+      const fileData = await loadProgressFromFile();
       if (!active) return;
+      let mergedBase = loadProgress();
       if (fileData) {
-        setProgress((local) => {
-          // Prefer whichever has more progress (XP / completed lessons / gym history)
-          const fileWeight = fileData.xp + Object.keys(fileData.completedLessons).length * 50 + fileData.gymHistory.length * 10;
-          const localWeight = local.xp + Object.keys(local.completedLessons).length * 50 + local.gymHistory.length * 10;
-          return fileWeight >= localWeight ? fileData : local;
-        });
+        mergedBase = mergeProgress(mergedBase, fileData);
+        setProgress(mergedBase);
       }
       fileHydratedRef.current = true;
-    });
+
+      if (syncConfig.token.trim()) {
+        setSyncStatus({ state: 'syncing', message: 'Syncing from GitHub…' });
+        const pulled = await pullProgressFromGitHub(syncConfig);
+        if (!active) return;
+        if (pulled.ok) {
+          remoteShaRef.current = pulled.sha;
+          if (pulled.data) {
+            const merged = mergeProgress(mergedBase, pulled.data);
+            skipNextAutoPushRef.current = true;
+            setProgress(merged);
+            const nowCfg = { ...syncConfig, lastSyncedAt: new Date().toISOString() };
+            setSyncConfig(nowCfg);
+            saveSyncConfig(nowCfg);
+          }
+          setSyncStatus({ state: 'ok', message: 'Up to date with GitHub' });
+        } else {
+          setSyncStatus({ state: 'error', message: pulled.message });
+        }
+      }
+    };
+    init();
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     saveProgress(progress);
     if (!fileHydratedRef.current) return;
-    const id = window.setTimeout(() => {
+
+    const devId = window.setTimeout(() => {
       saveProgressToFile(progress);
     }, 350);
-    return () => window.clearTimeout(id);
-  }, [progress]);
+
+    let ghId: number | undefined;
+    if (syncConfig.token.trim() && syncConfig.autoSync) {
+      if (skipNextAutoPushRef.current) {
+        skipNextAutoPushRef.current = false;
+      } else {
+        ghId = window.setTimeout(async () => {
+          setSyncStatus({ state: 'syncing', message: 'Saving to GitHub…' });
+          const res = await pushProgressToGitHub(syncConfig, progress, remoteShaRef.current);
+          if (res.ok) {
+            remoteShaRef.current = res.sha;
+            const nowCfg = { ...syncConfig, lastSyncedAt: new Date().toISOString() };
+            setSyncConfig(nowCfg);
+            saveSyncConfig(nowCfg);
+            setSyncStatus({ state: 'ok', message: 'Synced to GitHub' });
+          } else {
+            setSyncStatus({ state: 'error', message: res.message });
+          }
+        }, 2200);
+      }
+    }
+
+    return () => {
+      window.clearTimeout(devId);
+      if (ghId !== undefined) window.clearTimeout(ghId);
+    };
+  }, [progress, syncConfig.token, syncConfig.autoSync, syncConfig.owner, syncConfig.repo, syncConfig.branch, syncConfig.path]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', progress.darkMode);
@@ -96,6 +158,78 @@ export function App() {
 
   const handleImportProgress = (data: Partial<UserProgress>) => {
     setProgress(normalizeProgress(data));
+  };
+
+  const handleSaveSyncConfig = async (cfg: GitHubSyncConfig) => {
+    setSyncConfig(cfg);
+    saveSyncConfig(cfg);
+    if (!cfg.token.trim()) {
+      setSyncStatus({ state: 'idle', message: '' });
+      return;
+    }
+    setSyncStatus({ state: 'syncing', message: 'Connecting & merging…' });
+    const pulled = await pullProgressFromGitHub(cfg);
+    if (!pulled.ok) {
+      setSyncStatus({ state: 'error', message: pulled.message });
+      return;
+    }
+    remoteShaRef.current = pulled.sha;
+    const merged = pulled.data ? mergeProgress(progress, pulled.data) : progress;
+    const pushed = await pushProgressToGitHub(cfg, merged, pulled.sha);
+    if (pushed.ok) {
+      remoteShaRef.current = pushed.sha;
+      skipNextAutoPushRef.current = true;
+      if (pushed.data) setProgress(pushed.data);
+      const nowCfg = { ...cfg, lastSyncedAt: new Date().toISOString() };
+      setSyncConfig(nowCfg);
+      saveSyncConfig(nowCfg);
+      setSyncStatus({ state: 'ok', message: 'Connected & synced across devices!' });
+    } else {
+      setSyncStatus({ state: 'error', message: pushed.message });
+    }
+  };
+
+  const handlePullNow = async () => {
+    if (!syncConfig.token.trim()) return;
+    setSyncStatus({ state: 'syncing', message: 'Pulling from GitHub…' });
+    const pulled = await pullProgressFromGitHub(syncConfig);
+    if (pulled.ok) {
+      remoteShaRef.current = pulled.sha;
+      if (pulled.data) {
+        skipNextAutoPushRef.current = true;
+        setProgress((prev) => mergeProgress(prev, pulled.data!));
+      }
+      const nowCfg = { ...syncConfig, lastSyncedAt: new Date().toISOString() };
+      setSyncConfig(nowCfg);
+      saveSyncConfig(nowCfg);
+      setSyncStatus({ state: 'ok', message: 'Pulled latest progress' });
+    } else {
+      setSyncStatus({ state: 'error', message: pulled.message });
+    }
+  };
+
+  const handlePushNow = async () => {
+    if (!syncConfig.token.trim()) return;
+    setSyncStatus({ state: 'syncing', message: 'Pushing to GitHub…' });
+    const pushed = await pushProgressToGitHub(syncConfig, progress, remoteShaRef.current);
+    if (pushed.ok) {
+      remoteShaRef.current = pushed.sha;
+      skipNextAutoPushRef.current = true;
+      if (pushed.data) setProgress(pushed.data);
+      const nowCfg = { ...syncConfig, lastSyncedAt: new Date().toISOString() };
+      setSyncConfig(nowCfg);
+      saveSyncConfig(nowCfg);
+      setSyncStatus({ state: 'ok', message: 'Pushed to data/progress.json' });
+    } else {
+      setSyncStatus({ state: 'error', message: pushed.message });
+    }
+  };
+
+  const handleDisconnectSync = () => {
+    remoteShaRef.current = undefined;
+    const next = clearSyncToken();
+    setSyncConfig(next);
+    setSyncStatus({ state: 'idle', message: 'Disconnected' });
   };
 
   const activeLesson = activeLessonId ? getLesson(activeLessonId) : undefined;
@@ -149,9 +283,15 @@ export function App() {
         {view === 'progress' && (
           <ProgressView
             progress={progress}
+            syncConfig={syncConfig}
+            syncStatus={syncStatus}
             onSelectLesson={openLesson}
             onStartReview={() => navigate('review')}
             onImportProgress={handleImportProgress}
+            onSaveSyncConfig={handleSaveSyncConfig}
+            onPullNow={handlePullNow}
+            onPushNow={handlePushNow}
+            onDisconnectSync={handleDisconnectSync}
             onReset={handleReset}
           />
         )}

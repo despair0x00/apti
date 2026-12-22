@@ -27,7 +27,7 @@ Adaptive difficulty (Lv. 1–5) with unlimited generated problems:
 ### Progress & Persistence
 - **Mental Profile:** XP, rank tiers, daily streak, daily goal, and an SVG radar chart across **Speed**, **Intuition**, **Patterns**, and **Memory**.
 - **Weak-Spot Review:** Missed exercises are queued automatically for focused re-drilling.
-- **Storage:** Syncs automatically to [`data/progress.json`](./data/progress.json) during `pnpm dev` alongside `localStorage`, plus **Export / Import JSON** buttons for static builds.
+- **Storage:** Syncs automatically across **all devices** into [`data/progress.json`](./data/progress.json) via optional GitHub API Cloud Sync (paste a fine-grained token scoped only to `despair0x00/apti` with `Contents: Read & write` in the **Progress** tab — stored only in your browser's `localStorage`). Also auto-saves locally during `pnpm dev` and supports manual **Export / Import JSON**.
 - **Keyboard Shortcuts:** `1–4` to answer, `H` for hint, `Enter` to advance, `←` / `→` in Compare Fast and 2-Back Memory.
 - **Themes & Sound:** Warm light mode, dark mode toggle, and optional Web Audio feedback (zero external audio files).
 
