@@ -1,8 +1,8 @@
 {
-  "xp": 196,
+  "xp": 226,
   "streakDays": 1,
   "lastActiveDate": "2026-12-22",
-  "dailyExercisesDone": 9,
+  "dailyExercisesDone": 11,
   "dailyDate": "2026-12-22",
   "completedLessons": {
     "ns-1": {
@@ -26,7 +26,7 @@
   },
   "axisPoints": {
     "speed": 41,
-    "intuition": 20,
+    "intuition": 26,
     "patterns": 20,
     "memory": 20
   },
@@ -36,8 +36,8 @@
       "total": 9
     },
     "intuition": {
-      "correct": 0,
-      "total": 0
+      "correct": 2,
+      "total": 2
     },
     "patterns": {
       "correct": 0,
