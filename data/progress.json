@@ -1,9 +1,9 @@
 {
-  "xp": 281,
-  "streakDays": 1,
-  "lastActiveDate": "2026-12-22",
-  "dailyExercisesDone": 12,
-  "dailyDate": "2026-12-22",
+  "xp": 296,
+  "streakDays": 2,
+  "lastActiveDate": "2026-12-23",
+  "dailyExercisesDone": 1,
+  "dailyDate": "2026-12-23",
   "completedLessons": {
     "ns-1": {
       "completedAtISO": "2026-12-22T18:11:37.642Z",
@@ -32,7 +32,7 @@
   "axisPoints": {
     "speed": 44,
     "intuition": 26,
-    "patterns": 20,
+    "patterns": 23,
     "memory": 20
   },
   "axisAttempts": {
@@ -45,8 +45,8 @@
       "total": 2
     },
     "patterns": {
-      "correct": 0,
-      "total": 0
+      "correct": 1,
+      "total": 1
     },
     "memory": {
       "correct": 0,
