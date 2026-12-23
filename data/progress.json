@@ -1,8 +1,8 @@
 {
-  "xp": 376,
+  "xp": 448,
   "streakDays": 2,
   "lastActiveDate": "2026-12-23",
-  "dailyExercisesDone": 3,
+  "dailyExercisesDone": 6,
   "dailyDate": "2026-12-23",
   "completedLessons": {
     "ns-1": {
@@ -26,24 +26,37 @@
       "attempts": 1
     }
   },
-  "gymHistory": [],
+  "gymHistory": [
+    {
+      "id": "1797993838163",
+      "mode": "flash-arithmetic",
+      "dateISO": "2026-12-23T02:43:58.163Z",
+      "score": 750,
+      "correct": 6,
+      "total": 7,
+      "avgTimeMs": 8135,
+      "bestCombo": 6,
+      "level": 1,
+      "xpEarned": 72
+    }
+  ],
   "gymLevels": {
-    "flash-arithmetic": 1,
+    "flash-arithmetic": 2,
     "sequence-iq": 1,
     "n-back": 1,
     "compare-fast": 1,
     "percent-snap": 1
   },
   "axisPoints": {
-    "speed": 44,
+    "speed": 49,
     "intuition": 26,
     "patterns": 29,
     "memory": 20
   },
   "axisAttempts": {
     "speed": {
-      "correct": 8,
-      "total": 10
+      "correct": 14,
+      "total": 17
     },
     "intuition": {
       "correct": 2,
