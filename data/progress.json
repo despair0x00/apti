@@ -1,8 +1,8 @@
 {
-  "xp": 863,
+  "xp": 899,
   "streakDays": 1,
   "lastActiveDate": "2026-12-26",
-  "dailyExercisesDone": 7,
+  "dailyExercisesDone": 10,
   "dailyDate": "2026-12-26",
   "completedLessons": {
     "ns-1": {
@@ -32,6 +32,18 @@
     }
   },
   "gymHistory": [
+    {
+      "id": "1798298726417",
+      "mode": "flash-arithmetic",
+      "dateISO": "2026-12-26T15:25:26.417Z",
+      "score": 375,
+      "correct": 3,
+      "total": 4,
+      "avgTimeMs": 11617,
+      "bestCombo": 3,
+      "level": 2,
+      "xpEarned": 36
+    },
     {
       "id": "1797994534005",
       "mode": "n-back",
@@ -77,15 +89,15 @@
     "percent-snap": 1
   },
   "axisPoints": {
-    "speed": 78,
+    "speed": 80,
     "intuition": 29,
     "patterns": 29,
     "memory": 28
   },
   "axisAttempts": {
     "speed": {
-      "correct": 26,
-      "total": 31
+      "correct": 29,
+      "total": 35
     },
     "intuition": {
       "correct": 3,
