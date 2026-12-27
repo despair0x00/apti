@@ -1,5 +1,5 @@
 {
-  "xp": 964,
+  "xp": 1009,
   "streakDays": 2,
   "lastActiveDate": "2026-12-27",
   "dailyExercisesDone": 3,
@@ -28,6 +28,11 @@
     "pc-1": {
       "completedAtISO": "2026-12-26T15:23:47.886Z",
       "bestAccuracy": 100,
+      "attempts": 1
+    },
+    "pc-2": {
+      "completedAtISO": "2026-12-27T17:29:28.486Z",
+      "bestAccuracy": 67,
       "attempts": 1
     }
   },
