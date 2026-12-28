@@ -1,8 +1,8 @@
 {
-  "xp": 1123,
+  "xp": 1138,
   "streakDays": 3,
   "lastActiveDate": "2026-12-28",
-  "dailyExercisesDone": 5,
+  "dailyExercisesDone": 6,
   "dailyDate": "2026-12-28",
   "completedLessons": {
     "ns-1": {
@@ -107,7 +107,7 @@
   },
   "axisPoints": {
     "speed": 94,
-    "intuition": 38,
+    "intuition": 41,
     "patterns": 32,
     "memory": 28
   },
@@ -117,8 +117,8 @@
       "total": 43
     },
     "intuition": {
-      "correct": 6,
-      "total": 9
+      "correct": 7,
+      "total": 10
     },
     "patterns": {
       "correct": 4,
@@ -129,14 +129,7 @@
       "total": 15
     }
   },
-  "missedQueue": [
-    {
-      "exerciseId": "warmup-1",
-      "lessonId": "ns-2",
-      "missedAtISO": "2026-12-28T06:25:21.932Z",
-      "attempts": 1
-    }
-  ],
+  "missedQueue": [],
   "darkMode": true,
   "soundEnabled": true
 }
